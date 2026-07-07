@@ -1,0 +1,60 @@
+{
+    "name": "blax-software/laravel-ws",
+    "description": "Next-gen WebSocket server for Laravel on the blax ReactPHP kernel: RFC6455 over the shared loop, message handlers and channel pub/sub — the clean rebuild the current laravel-websockets will move onto.",
+    "type": "library",
+    "license": "MIT",
+    "keywords": ["laravel", "websocket", "websockets", "reactphp", "realtime", "rfc6455", "pubsub"],
+    "authors": [
+        {
+            "name": "Blax Software",
+            "email": "office@blax.at"
+        }
+    ],
+    "require": {
+        "php": "^8.1|^8.2|^8.3|^8.4",
+        "blax-software/reactphp-kernel": "dev-master",
+        "guzzlehttp/psr7": "^2.0",
+        "illuminate/console": "^10.0|^11.0|^12.0",
+        "illuminate/support": "^10.0|^11.0|^12.0",
+        "ratchet/rfc6455": "^0.3.1",
+        "react/event-loop": "^1.5",
+        "react/socket": "^1.15"
+    },
+    "require-dev": {
+        "laravel/pint": "^1.13",
+        "phpunit/phpunit": "^10.5|^11.0"
+    },
+    "repositories": [
+        {
+            "type": "vcs",
+            "url": "ssh://git@git.blax.at:222/blax-software/reactphp-kernel.git"
+        }
+    ],
+    "autoload": {
+        "psr-4": {
+            "Blax\\Ws\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Blax\\Ws\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "test": "vendor/bin/phpunit",
+        "lint": "vendor/bin/pint",
+        "lint-test": "vendor/bin/pint --test"
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Blax\\Ws\\WsServiceProvider"
+            ]
+        }
+    },
+    "config": {
+        "sort-packages": true
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true
+}
