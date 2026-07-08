@@ -73,6 +73,11 @@ final class ChatHandler implements MessageHandler
         // ... route, authorise, broadcast ...
     }
 
+    public function onBinary(Sendable $connection, string $payload): void
+    {
+        // ... e.g. append streamed audio to a recording ...
+    }
+
     public function onClose(Sendable $connection): void {}
 }
 ```
