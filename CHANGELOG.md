@@ -8,6 +8,8 @@ Blax Software's backward-compatibility guarantee.
 
 ### Added
 
+- **Binary frames**: `MessageHandler::onBinary`, `Sendable::sendBinary` / `Connection::sendBinary`, and opcode routing in `WebSocketServer` (text vs binary). Enables streaming audio/data (e.g. server-side call recording). Round-trip tested.
+
 - `WebSocketServer` (kernel `Contracts\Server`): RFC6455 handshake + framing via
   `ratchet/rfc6455`, connection tracking in the kernel `ConnectionRegistry`,
   `broadcast()`, graceful `shutdown()`.

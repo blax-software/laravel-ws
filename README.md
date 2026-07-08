@@ -5,8 +5,8 @@
 [![PHP Version](https://img.shields.io/badge/php-%5E8.1-blue?style=flat-square)](https://php.net)
 [![Laravel](https://img.shields.io/badge/laravel-10.x--12.x-orange?style=flat-square)](https://laravel.com)
 [![Built on](https://img.shields.io/badge/on-reactphp--kernel-4b275f?style=flat-square)](https://github.com/blax-software/reactphp-kernel)
-[![Tests](https://img.shields.io/badge/tests-10%20passing-success?style=flat-square)](#testing)
-[![Assertions](https://img.shields.io/badge/assertions-23-blue?style=flat-square)](#testing)
+[![Tests](https://img.shields.io/badge/tests-11%20passing-success?style=flat-square)](#testing)
+[![Assertions](https://img.shields.io/badge/assertions-24-blue?style=flat-square)](#testing)
 [![License](https://img.shields.io/badge/license-MIT-green?style=flat-square)](LICENSE)
 
 A clean, kernel-native WebSocket server for Laravel: RFC6455 on the shared [`reactphp-kernel`](https://github.com/blax-software/reactphp-kernel) loop, message handlers, and channel pub/sub — the next-gen rebuild the current `laravel-websockets` will be moved onto.
@@ -17,6 +17,7 @@ A clean, kernel-native WebSocket server for Laravel: RFC6455 on the shared [`rea
 - 🧩 **On the shared kernel** — runs on `reactphp-kernel` alongside WebRTC signaling and anything else, one process and one loop
 - 🎛️ **Tiny handler contract** — implement `onOpen` / `onMessage` / `onClose` and own what messages mean; the server owns the transport
 - 📣 **Channel pub/sub** — a `ChannelHub` + ready-made `HubHandler` (subscribe / publish / unsubscribe over JSON)
+- 🎧 **Binary frames** — `onBinary` + `sendBinary` for streaming audio/data (e.g. recording a call to the server)
 - 📇 **Global presence** — every connection is tracked in the kernel's `ConnectionRegistry`, so `broadcast()` and counts are free
 - 🧪 **Proven on the wire** — an echo round-trip is tested against a hand-rolled RFC6455 client (real handshake + masked frames)
 - 🎯 **Swappable handler** — bind your own via `config('ws.handler')`; ships with `EchoHandler` and `HubHandler`

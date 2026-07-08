@@ -17,6 +17,9 @@ interface Sendable
     /** Send a text message to this client. */
     public function send(string $message): void;
 
+    /** Send a binary message to this client (audio chunks, protobuf, ...). */
+    public function sendBinary(string $bytes): void;
+
     /** Close the connection. */
     public function close(): void;
 }

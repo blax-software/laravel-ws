@@ -17,5 +17,10 @@ final class EchoHandler implements MessageHandler
         $connection->send($payload);
     }
 
+    public function onBinary(Sendable $connection, string $payload): void
+    {
+        $connection->sendBinary($payload);
+    }
+
     public function onClose(Sendable $connection): void {}
 }

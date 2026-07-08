@@ -12,6 +12,9 @@ final class FakeConnection implements Sendable
     /** @var array<int,string> */
     public array $sent = [];
 
+    /** @var array<int,string> */
+    public array $sentBinary = [];
+
     public bool $closed = false;
 
     public function __construct(private string $id) {}
@@ -24,6 +27,11 @@ final class FakeConnection implements Sendable
     public function send(string $message): void
     {
         $this->sent[] = $message;
+    }
+
+    public function sendBinary(string $bytes): void
+    {
+        $this->sentBinary[] = $bytes;
     }
 
     public function close(): void

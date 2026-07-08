@@ -13,54 +13,72 @@ use React\Socket\Connector;
 
 /**
  * Drives the server with a hand-rolled minimal RFC6455 client (raw upgrade
- * request + a masked text frame), decoding the server's unmasked echo frame off
- * the wire. This proves the real handshake + frame decode (client masks) + frame
- * encode (server echoes) without depending on a WS client library.
+ * request + a masked frame), decoding the server's unmasked echo frame off the
+ * wire. Proves the real handshake + frame decode (client masks) + frame encode
+ * (server echoes), for both text and binary, without a WS client library.
  */
 final class WebSocketServerTest extends TestCase
 {
     public function test_echo_round_trip_over_a_real_websocket(): void
     {
+        ['ok' => $ok, 'payload' => $received] = $this->echoRoundTrip(self::maskedFrame('hello-ws', 0x81));
+
+        $this->assertTrue($ok, 'server should return a 101 upgrade');
+        $this->assertSame('hello-ws', $received);
+    }
+
+    public function test_binary_round_trip_over_a_real_websocket(): void
+    {
+        $bytes = "\x00\x01\x02audio-chunk\xff\xfe";
+
+        ['ok' => $ok, 'payload' => $received] = $this->echoRoundTrip(self::maskedFrame($bytes, 0x82));
+
+        $this->assertTrue($ok, 'server should return a 101 upgrade');
+        $this->assertSame($bytes, $received, 'binary payload should round-trip byte-for-byte');
+    }
+
+    /**
+     * @return array{ok:bool,payload:?string}
+     */
+    private function echoRoundTrip(string $clientFrame): array
+    {
         $loop = new StreamSelectLoop;
 
         $server = new WebSocketServer('127.0.0.1', 0, new EchoHandler);
         $server->boot($loop);
+        $port = (int) parse_url((string) $server->address(), PHP_URL_PORT);
 
-        $address = $server->address();
-        $this->assertNotNull($address, 'server should be bound after boot');
-        $port = (int) parse_url($address, PHP_URL_PORT);
-
-        $handshakeOk = false;
+        $ok = false;
         $received = null;
 
         (new Connector([], $loop))
             ->connect("127.0.0.1:{$port}")
-            ->then(function (ConnectionInterface $conn) use (&$handshakeOk, &$received, $loop) {
+            ->then(function (ConnectionInterface $conn) use (&$ok, &$received, $loop, $clientFrame) {
                 $buffer = '';
                 $upgraded = false;
 
-                $conn->on('data', function ($data) use (&$buffer, &$upgraded, &$handshakeOk, &$received, $conn, $loop) {
+                $conn->on('data', function ($data) use (&$buffer, &$upgraded, &$ok, &$received, $conn, $loop, $clientFrame) {
                     $buffer .= $data;
 
                     if (! $upgraded) {
                         $end = strpos($buffer, "\r\n\r\n");
                         if ($end === false) {
-                            return; // wait for the full 101 response
+                            return;
                         }
-                        $handshakeOk = str_contains(substr($buffer, 0, $end), ' 101 ');
+                        $ok = str_contains(substr($buffer, 0, $end), ' 101 ');
                         $buffer = substr($buffer, $end + 4);
                         $upgraded = true;
 
-                        if (! $handshakeOk) {
+                        if (! $ok) {
                             $loop->stop();
 
                             return;
                         }
 
-                        $conn->write(self::maskedTextFrame('hello-ws'));
+                        $conn->write($clientFrame);
                     }
 
-                    $decoded = self::decodeServerTextFrame($buffer);
+                    $decoded = self::decodeServerFrame($buffer);
                     if ($decoded !== null) {
                         $received = $decoded;
                         $conn->close();
@@ -83,15 +101,14 @@ final class WebSocketServerTest extends TestCase
         $loop->run();
         $server->shutdown();
 
-        $this->assertTrue($handshakeOk, 'server should return a 101 upgrade');
-        $this->assertSame('hello-ws', $received);
+        return ['ok' => $ok, 'payload' => $received];
     }
 
-    /** Client->server text frame, masked as RFC6455 requires (payload < 126 bytes). */
-    private static function maskedTextFrame(string $payload): string
+    /** A masked client frame (payload < 126 bytes). $opcodeByte: 0x81 text, 0x82 binary. */
+    private static function maskedFrame(string $payload, int $opcodeByte): string
     {
-        $frame = chr(0x81);                         // FIN + text opcode
-        $frame .= chr(0x80 | strlen($payload));     // mask bit + 7-bit length
+        $frame = chr($opcodeByte);
+        $frame .= chr(0x80 | strlen($payload)); // mask bit + 7-bit length
         $mask = random_bytes(4);
         $frame .= $mask;
         for ($i = 0, $n = strlen($payload); $i < $n; $i++) {
@@ -101,8 +118,8 @@ final class WebSocketServerTest extends TestCase
         return $frame;
     }
 
-    /** Decode one unmasked server->client text frame (payload < 126 bytes), or null if incomplete. */
-    private static function decodeServerTextFrame(string $data): ?string
+    /** Decode one unmasked server->client frame (payload < 126 bytes), or null if incomplete. */
+    private static function decodeServerFrame(string $data): ?string
     {
         if (strlen($data) < 2) {
             return null;

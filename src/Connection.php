@@ -34,6 +34,11 @@ final class Connection implements Sendable
         $this->socket->write((new Frame($message, true, Frame::OP_TEXT))->getContents());
     }
 
+    public function sendBinary(string $bytes): void
+    {
+        $this->socket->write((new Frame($bytes, true, Frame::OP_BINARY))->getContents());
+    }
+
     public function close(): void
     {
         $this->socket->close();

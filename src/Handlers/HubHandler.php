@@ -74,6 +74,11 @@ final class HubHandler implements MessageHandler
         }
     }
 
+    public function onBinary(Sendable $connection, string $payload): void
+    {
+        // The hub is a text/JSON protocol; binary frames are ignored here.
+    }
+
     public function onClose(Sendable $connection): void
     {
         $this->hub->forget($connection);

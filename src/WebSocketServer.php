@@ -155,7 +155,11 @@ final class WebSocketServer implements Server
         return new MessageBuffer(
             new CloseFrameChecker,
             function (MessageInterface $message) use ($connection) {
-                $this->safely(fn () => $this->handler->onMessage($connection, $message->getPayload()));
+                $isBinary = $message->getOpcode() === Frame::OP_BINARY;
+                $payload = $message->getPayload();
+                $this->safely(fn () => $isBinary
+                    ? $this->handler->onBinary($connection, $payload)
+                    : $this->handler->onMessage($connection, $payload));
             },
             function (FrameInterface $frame) use ($conn) {
                 switch ($frame->getOpcode()) {

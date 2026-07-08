@@ -15,5 +15,8 @@ interface MessageHandler
 
     public function onMessage(Sendable $connection, string $payload): void;
 
+    /** A binary frame arrived (e.g. streamed audio for recording). */
+    public function onBinary(Sendable $connection, string $payload): void;
+
     public function onClose(Sendable $connection): void;
 }
